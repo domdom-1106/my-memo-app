@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>AIメモ帳</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 10px; shadow: 0 2px 5px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        textarea { width: 100%; height: 100px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; padding: 10px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        .memo-list { margin-top: 20px; }
+        .memo-item { background: #fff9c4; padding: 10px; border-bottom: 1px solid #eee; position: relative; margin-bottom: 5px; border-radius: 3px; }
+        .delete-btn { color: red; cursor: pointer; float: right; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📝 シンプルメモ帳</h2>
+        <textarea id="memoInput" placeholder="メモを入力..."></textarea>
+        <button onclick="saveMemo()">保存する</button>
+        <div class="memo-list" id="memoList"></div>
+    </div>
+
+    <script>
+        // 画面が開いた時に保存されたメモを表示
+        window.onload = displayMemos;
+
+        function saveMemo() {
+            const input = document.getElementById('memoInput');
+            if (!input.value) return;
+            
+            const memos = JSON.parse(localStorage.getItem('myMemos') || '[]');
+            memos.push(input.value);
+            localStorage.setItem('myMemos', JSON.stringify(memos));
+            
+            input.value = '';
+            displayMemos();
+        }
+
+        function displayMemos() {
+            const list = document.getElementById('memoList');
+            const memos = JSON.parse(localStorage.getItem('myMemos') || '[]');
+            list.innerHTML = memos.map((m, i) => `
+                <div class="memo-item">
+                    ${m} <span class="delete-btn" onclick="deleteMemo(${i})">×</span>
+                </div>
+            `).join('');
+        }
+
+        function deleteMemo(index) {
+            const memos = JSON.parse(localStorage.getItem('myMemos') || '[]');
+            memos.splice(index, 1);
+            localStorage.setItem('myMemos', JSON.stringify(memos));
+            displayMemos();
+        }
+    </script>
+</body>
+</html>
